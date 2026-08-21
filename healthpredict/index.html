@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HealthPredict — AI-Powered Health Risk Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0F9B76;--teal-light:#E0F5EE;--teal-dark:#076B52;
+  --navy:#0D1B2A;--navy-mid:#1A2E42;
+  --white:#FFFFFF;--off-white:#F7F9F8;--muted:#5A7184;
+  --border:#D8E6E0;
+  --font-body:'DM Sans',sans-serif;
+  --font-display:'DM Serif Display',serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--white);color:var(--navy);overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 6vw}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--font-display);font-size:22px;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo-dot{width:10px;height:10px;background:var(--teal);border-radius:50%}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-links a{font-size:14px;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:var(--navy)}
+.nav-cta{background:var(--teal);color:white!important;padding:9px 22px;border-radius:50px;font-size:14px;font-weight:500;transition:background 0.2s!important}
+.nav-cta:hover{background:var(--teal-dark)!important}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 6vw 60px;position:relative;overflow:hidden}
+.hero-bg{position:absolute;top:0;right:0;width:55%;height:100%;background:var(--off-white);clip-path:polygon(8% 0,100% 0,100% 100%,0% 100%);z-index:0}
+.hero-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1;width:100%}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--teal-light);color:var(--teal-dark);padding:5px 14px;border-radius:50px;font-size:12px;font-weight:500;letter-spacing:0.04em;margin-bottom:1.5rem}
+.hero-tag-dot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+h1{font-family:var(--font-display);font-size:clamp(38px,4.5vw,58px);line-height:1.1;color:var(--navy);margin-bottom:1.5rem}
+h1 em{color:var(--teal);font-style:italic}
+.hero-sub{font-size:17px;color:var(--muted);line-height:1.7;margin-bottom:2.5rem;max-width:460px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:var(--teal);color:white;padding:14px 32px;border-radius:50px;font-size:15px;font-weight:500;text-decoration:none;transition:background 0.2s,transform 0.15s;display:inline-block}
+.btn-primary:hover{background:var(--teal-dark);transform:translateY(-1px)}
+.btn-secondary{background:transparent;color:var(--navy);padding:14px 28px;border-radius:50px;font-size:15px;font-weight:500;text-decoration:none;border:1.5px solid var(--border);transition:border-color 0.2s;display:inline-block}
+.btn-secondary:hover{border-color:var(--teal);color:var(--teal)}
+.hero-visual{position:relative}
+.health-card{background:white;border-radius:20px;border:1px solid var(--border);padding:1.5rem;box-shadow:0 20px 60px rgba(0,0,0,0.08)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:1.2rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.card-avatar{width:36px;height:36px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--teal-dark)}
+.card-name{font-size:14px;font-weight:500}
+.card-sub{font-size:11px;color:var(--muted)}
+.score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.big-score{text-align:center}
+.big-score-num{font-family:var(--font-display);font-size:56px;color:var(--teal);line-height:1}
+.big-score-label{font-size:11px;color:var(--muted);margin-top:2px}
+.score-details{flex:1;padding-left:1.5rem}
+.risk-mini{margin-bottom:8px}
+.risk-mini-label{font-size:11px;color:var(--muted);margin-bottom:3px;display:flex;justify-content:space-between}
+.risk-bar{height:5px;background:#EEF2F0;border-radius:3px;overflow:hidden}
+.risk-bar-inner{height:100%;border-radius:3px}
+.rec-chip{display:inline-block;background:var(--teal-light);color:var(--teal-dark);font-size:11px;padding:4px 10px;border-radius:20px;margin:3px}
+.float-badge{position:absolute;background:white;border:1px solid var(--border);border-radius:12px;padding:8px 14px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.float-badge-1{top:-20px;right:-10px}
+.float-badge-2{bottom:-15px;left:-20px}
+.fb-label{font-size:10px;color:var(--muted)}
+.fb-val{font-size:15px;font-weight:600;color:var(--navy)}
+
+/* STATS */
+.stats{padding:60px 6vw;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center}
+.stat-num{font-family:var(--font-display);font-size:42px;color:var(--teal);margin-bottom:4px}
+.stat-label{font-size:14px;color:var(--muted)}
+
+/* FEATURES */
+.features{padding:90px 6vw;background:var(--off-white)}
+.section-tag{display:inline-flex;align-items:center;gap:6px;background:var(--teal-light);color:var(--teal-dark);padding:5px 14px;border-radius:50px;font-size:12px;font-weight:500;margin-bottom:1rem;letter-spacing:0.04em}
+.section-title{font-family:var(--font-display);font-size:clamp(28px,3vw,42px);color:var(--navy);margin-bottom:1rem;max-width:520px}
+.section-sub{font-size:16px;color:var(--muted);max-width:500px;line-height:1.7;margin-bottom:3rem}
+.features-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.feature-card{background:white;border-radius:16px;border:1px solid var(--border);padding:1.8rem;transition:transform 0.2s,box-shadow 0.2s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,0.07)}
+.feature-icon{width:44px;height:44px;border-radius:12px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:1rem}
+.feature-title{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:8px}
+.feature-desc{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* HOW IT WORKS */
+.hiw{padding:90px 6vw}
+.hiw-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.steps-list{display:flex;flex-direction:column;gap:0}
+.step-item{display:flex;gap:1.2rem;padding:1.5rem 0;border-bottom:1px solid var(--border)}
+.step-item:last-child{border-bottom:none}
+.step-num-circle{width:36px;height:36px;border-radius:50%;background:var(--teal);color:white;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;margin-top:2px}
+.step-text h4{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.step-text p{font-size:14px;color:var(--muted);line-height:1.6}
+.hiw-visual{background:var(--off-white);border-radius:20px;padding:2rem;border:1px solid var(--border)}
+.input-preview{margin-bottom:1rem}
+.ip-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.ip-bar{height:36px;background:white;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:var(--navy)}
+.output-preview{background:white;border-radius:12px;border:1px solid var(--border);padding:1rem;margin-top:1rem}
+.op-title{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:10px}
+.op-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.op-row-label{font-size:12px;color:var(--muted)}
+.op-badge{font-size:11px;font-weight:500;padding:2px 10px;border-radius:20px}
+.badge-low{background:#DCF5EB;color:#076B52}.badge-mid{background:#FEF3CD;color:#7A4F00}.badge-high{background:#FDEAEA;color:#9B1C1C}
+
+/* DISEASES */
+.diseases{padding:90px 6vw;background:var(--off-white)}
+.diseases-inner{max-width:1100px;margin:0 auto}
+.diseases-header{text-align:center;margin-bottom:3rem}
+.diseases-header .section-title,.diseases-header .section-sub{max-width:100%;text-align:center}
+.disease-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.disease-card{background:white;border-radius:14px;border:1px solid var(--border);padding:1.4rem;text-align:center}
+.disease-icon{font-size:28px;margin-bottom:10px}
+.disease-name{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.disease-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* CTA */
+.cta-section{padding:90px 6vw;background:var(--navy);text-align:center;position:relative;overflow:hidden}
+.cta-bg{position:absolute;inset:0;background:radial-gradient(circle at 30% 50%,rgba(15,155,118,0.15) 0%,transparent 60%),radial-gradient(circle at 70% 50%,rgba(15,155,118,0.1) 0%,transparent 60%)}
+.cta-inner{position:relative;z-index:1;max-width:600px;margin:0 auto}
+.cta-inner h2{font-family:var(--font-display);font-size:clamp(30px,3.5vw,48px);color:white;margin-bottom:1rem}
+.cta-inner p{font-size:16px;color:rgba(255,255,255,0.65);line-height:1.7;margin-bottom:2.5rem}
+.btn-white{background:white;color:var(--teal-dark);padding:14px 36px;border-radius:50px;font-size:15px;font-weight:600;text-decoration:none;display:inline-block;transition:transform 0.15s}
+.btn-white:hover{transform:translateY(-2px)}
+
+/* FOOTER */
+footer{padding:40px 6vw;border-top:1px solid var(--border)}
+.footer-inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.footer-note{font-size:13px;color:var(--muted)}
+.disclaimer{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .hero-inner,.hiw-inner{grid-template-columns:1fr}
+  .hero-bg{display:none}
+  .hero-visual{display:none}
+  .stats-inner{grid-template-columns:repeat(2,1fr)}
+  .features-grid{grid-template-columns:1fr}
+  .disease-grid{grid-template-columns:repeat(2,1fr)}
+  .footer-inner{flex-direction:column;gap:1rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="index.html"><span class="logo-dot"></span>HealthPredict</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#diseases">What we predict</a>
+      <a href="dashboard.html" class="nav-cta">Try it free →</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-tag"><span class="hero-tag-dot"></span>AI-powered health intelligence</div>
+      <h1>Know your health <em>risks</em> before they know you</h1>
+      <p class="hero-sub">Enter simple health details — height, weight, blood pressure, lifestyle — and get an instant personalised risk prediction for diabetes, hypertension, obesity, and more.</p>
+      <div class="hero-actions">
+        <a href="dashboard.html" class="btn-primary">Check my health now →</a>
+        <a href="#how-it-works" class="btn-secondary">See how it works</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="float-badge float-badge-1">
+        <div class="fb-label">Overall Score</div>
+        <div class="fb-val" style="color:#0F9B76">82 / 100</div>
+      </div>
+      <div class="health-card">
+        <div class="card-header">
+          <div class="card-avatar">RS</div>
+          <div><div class="card-name">Rahul Sharma</div><div class="card-sub">Health report · Today</div></div>
+        </div>
+        <div class="score-row">
+          <div class="big-score">
+            <div class="big-score-num">82</div>
+            <div class="big-score-label">Health score</div>
+          </div>
+          <div class="score-details">
+            <div class="risk-mini">
+              <div class="risk-mini-label"><span>Diabetes risk</span><span style="color:#0F9B76;font-weight:500">Low</span></div>
+              <div class="risk-bar"><div class="risk-bar-inner" style="width:22%;background:#0F9B76"></div></div>
+            </div>
+            <div class="risk-mini">
+              <div class="risk-mini-label"><span>Hypertension</span><span style="color:#D97706;font-weight:500">Medium</span></div>
+              <div class="risk-bar"><div class="risk-bar-inner" style="width:54%;background:#D97706"></div></div>
+            </div>
+            <div class="risk-mini">
+              <div class="risk-mini-label"><span>Obesity risk</span><span style="color:#0F9B76;font-weight:500">Low</span></div>
+              <div class="risk-bar"><div class="risk-bar-inner" style="width:18%;background:#0F9B76"></div></div>
+            </div>
+            <div class="risk-mini">
+              <div class="risk-mini-label"><span>Heart disease</span><span style="color:#0F9B76;font-weight:500">Low</span></div>
+              <div class="risk-bar"><div class="risk-bar-inner" style="width:28%;background:#0F9B76"></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <span class="rec-chip">Reduce salt intake</span>
+          <span class="rec-chip">Exercise 5x / week</span>
+          <span class="rec-chip">Monitor BP weekly</span>
+        </div>
+      </div>
+      <div class="float-badge float-badge-2">
+        <div class="fb-label">BMI</div>
+        <div class="fb-val">22.8 · Normal</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-inner">
+    <div><div class="stat-num">4+</div><div class="stat-label">Diseases predicted</div></div>
+    <div><div class="stat-num">10</div><div class="stat-label">Health parameters analysed</div></div>
+    <div><div class="stat-num">60s</div><div class="stat-label">Time to get your report</div></div>
+    <div><div class="stat-num">100%</div><div class="stat-label">Free to use</div></div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="section-tag">Features</div>
+    <h2 class="section-title">Everything you need to understand your health</h2>
+    <p class="section-sub">No doctor visit needed. Just your basic health numbers and lifestyle habits.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🩺</div>
+        <div class="feature-title">Multi-disease prediction</div>
+        <div class="feature-desc">Get simultaneous risk assessment for Diabetes, Hypertension, Obesity, and Heart Disease — all from one set of inputs.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Personalised health score</div>
+        <div class="feature-desc">See your overall health score out of 100, calculated from your medical metrics and lifestyle habits combined.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💡</div>
+        <div class="feature-title">Actionable recommendations</div>
+        <div class="feature-desc">Get specific, personalised tips based on your exact inputs — not generic advice. Know precisely what to improve.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Instant results</div>
+        <div class="feature-desc">No waiting, no appointments. Fill in 3 simple steps and your complete health report is ready in under 60 seconds.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Private & secure</div>
+        <div class="feature-desc">Your health data stays with you. We use secure authentication and encrypted storage to protect every record.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <div class="feature-title">Track over time</div>
+        <div class="feature-desc">Log in to save your reports and see how your health changes over weeks and months with visual trend tracking.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hiw" id="how-it-works">
+  <div class="hiw-inner">
+    <div>
+      <div class="section-tag">How it works</div>
+      <h2 class="section-title">Three steps to your full health picture</h2>
+      <p class="section-sub">No medical training needed. If you know your height and weight, you can use HealthPredict.</p>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num-circle">1</div>
+          <div class="step-text"><h4>Enter basic details</h4><p>Name, age, gender, height, and weight. Takes 30 seconds.</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num-circle">2</div>
+          <div class="step-text"><h4>Add medical readings</h4><p>Blood pressure and blood sugar using easy sliders. Use values from your last checkup.</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num-circle">3</div>
+          <div class="step-text"><h4>Share your lifestyle</h4><p>Smoking, exercise, diet, sleep, and stress level. Quick tap selections — no typing needed.</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num-circle">4</div>
+          <div class="step-text"><h4>Get your full report</h4><p>Instant health score, risk levels, BMI, and personalised recommendations — all on one screen.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="hiw-visual">
+      <div class="input-preview">
+        <div class="ip-label">Height</div>
+        <div class="ip-bar">170 cm</div>
+      </div>
+      <div class="input-preview">
+        <div class="ip-label">Blood pressure</div>
+        <div class="ip-bar">128 / 84 mmHg</div>
+      </div>
+      <div class="input-preview">
+        <div class="ip-label">Exercise frequency</div>
+        <div class="ip-bar" style="color:#0F9B76">Weekly ✓</div>
+      </div>
+      <div class="output-preview">
+        <div class="op-title">Your risk assessment</div>
+        <div class="op-row"><span class="op-row-label">Diabetes risk</span><span class="op-badge badge-low">Low</span></div>
+        <div class="op-row"><span class="op-row-label">Hypertension risk</span><span class="op-badge badge-mid">Medium</span></div>
+        <div class="op-row"><span class="op-row-label">Obesity risk</span><span class="op-badge badge-low">Low</span></div>
+        <div class="op-row" style="margin-bottom:0"><span class="op-row-label">Heart disease risk</span><span class="op-badge badge-low">Low</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="diseases" id="diseases">
+  <div class="diseases-inner">
+    <div class="diseases-header">
+      <div class="section-tag" style="justify-content:center">What we predict</div>
+      <h2 class="section-title" style="margin:0.5rem auto 1rem">Four major health conditions, one platform</h2>
+      <p class="section-sub" style="margin:0 auto 3rem">HealthPredict analyses your data against proven clinical risk factors for each condition.</p>
+    </div>
+    <div class="disease-grid">
+      <div class="disease-card">
+        <div class="disease-icon">🩸</div>
+        <div class="disease-name">Diabetes</div>
+        <div class="disease-desc">Analyses blood sugar, BMI, age, family history, and activity level to assess your Type 2 diabetes risk.</div>
+      </div>
+      <div class="disease-card">
+        <div class="disease-icon">❤️</div>
+        <div class="disease-name">Hypertension</div>
+        <div class="disease-desc">Evaluates blood pressure readings, stress, salt intake, alcohol, and smoking habits.</div>
+      </div>
+      <div class="disease-card">
+        <div class="disease-icon">⚖️</div>
+        <div class="disease-name">Obesity</div>
+        <div class="disease-desc">Calculates BMI and factors in exercise frequency, sleep, diet type, and lifestyle patterns.</div>
+      </div>
+      <div class="disease-card">
+        <div class="disease-icon">🫀</div>
+        <div class="disease-name">Heart Disease</div>
+        <div class="disease-desc">Combines cholesterol, blood pressure, smoking history, age, and family history factors.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="cta-bg"></div>
+  <div class="cta-inner">
+    <h2>Your health report is one click away</h2>
+    <p>Free to use. No sign-up required to try it. Get your personalised health prediction in under 60 seconds.</p>
+    <a href="dashboard.html" class="btn-white">Check my health now →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="logo" style="display:flex;align-items:center;gap:8px;text-decoration:none;margin-bottom:6px">
+        <span class="logo-dot"></span>
+        <span style="font-family:'DM Serif Display',serif;font-size:18px;color:#0D1B2A">HealthPredict</span>
+      </div>
+      <div class="disclaimer">⚠️ This tool is for informational purposes only and does not replace professional medical advice.</div>
+    </div>
+    <div class="footer-note" style="text-align:right">
+      <div>Built with ❤️ for better health awareness</div>
+      <div style="margin-top:4px">© 2026 HealthPredict</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
+

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HealthPredict — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#0F9B76;--teal-light:#E0F5EE;--teal-dark:#076B52;--navy:#0D1B2A;--muted:#5A7184;--border:#D8E6E0;--fb:'DM Sans',sans-serif;--fd:'DM Serif Display',serif;}
+body{font-family:var(--fb);min-height:100vh;display:flex;overflow:hidden;background:var(--navy)}
+
+/* SPLIT LAYOUT */
+.left{width:45%;position:relative;display:flex;flex-direction:column;justify-content:center;padding:3rem;overflow:hidden}
+.left-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0a3d2e 0%,#0D1B2A 60%,#0a2540 100%)}
+.orb1{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(15,155,118,.25) 0%,transparent 70%);top:-100px;right:-100px;animation:float1 8s ease-in-out infinite}
+.orb2{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(15,155,118,.15) 0%,transparent 70%);bottom:-50px;left:-50px;animation:float2 10s ease-in-out infinite}
+.orb3{position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.04) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:float3 6s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,20px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-30px)}}
+@keyframes float3{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2)}}
+.left-content{position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:3rem}
+.logo-dot{width:12px;height:12px;background:var(--teal);border-radius:50%;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.15)}}
+.logo-text{font-family:var(--fd);font-size:24px;color:#fff}
+.left-title{font-family:var(--fd);font-size:clamp(28px,2.5vw,40px);color:#fff;line-height:1.2;margin-bottom:1.2rem}
+.left-title em{color:var(--teal);font-style:italic}
+.left-sub{font-size:15px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:2.5rem;max-width:340px}
+.features-list{display:flex;flex-direction:column;gap:14px}
+.feat{display:flex;align-items:center;gap:12px}
+.feat-icon{width:32px;height:32px;border-radius:8px;background:rgba(15,155,118,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;border:1px solid rgba(15,155,118,.3)}
+.feat-text{font-size:13px;color:rgba(255,255,255,.7)}
+
+/* CARD PREVIEW */
+.preview-card{position:absolute;bottom:2rem;right:-20px;width:200px;background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1rem;animation:cardFloat 4s ease-in-out infinite}
+@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.pc-score{font-family:var(--fd);font-size:32px;color:var(--teal);line-height:1}
+.pc-label{font-size:10px;color:rgba(255,255,255,.5);margin-top:2px;margin-bottom:10px}
+.pc-bar{margin-bottom:6px}
+.pc-bl{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.5);margin-bottom:3px}
+.pc-bg{height:4px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.pc-fill{height:100%;border-radius:2px}
+
+/* RIGHT — FORM PANEL */
+.right{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;padding:2rem;position:relative;overflow:hidden}
+.right::before{content:'';position:absolute;top:-200px;right:-200px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(15,155,118,.04) 0%,transparent 70%)}
+.form-wrap{width:100%;max-width:400px;position:relative;z-index:1}
+.tab-row{display:flex;gap:0;background:#F7F9F8;border-radius:10px;padding:4px;margin-bottom:2rem}
+.tab{flex:1;text-align:center;padding:10px;border-radius:7px;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);transition:all .25s;border:none;background:none;font-family:var(--fb)}
+.tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.form-title{font-family:var(--fd);font-size:26px;color:var(--navy);margin-bottom:6px}
+.form-sub{font-size:14px;color:var(--muted);margin-bottom:1.8rem}
+/* field */
+.fld{margin-bottom:16px;position:relative}
+.fld label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px;letter-spacing:.02em}
+.fld input{width:100%;height:46px;padding:0 14px 0 42px;font-size:14px;font-family:var(--fb);border:1.5px solid var(--border);border-radius:10px;color:var(--navy);outline:none;transition:all .2s;background:#fff}
+.fld input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,155,118,.1)}
+.fld input.error{border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.08)}
+.field-icon{position:absolute;left:14px;top:50%;transform:translateY(3px);color:var(--muted);font-size:15px;pointer-events:none}
+.fld input:focus + .field-icon, .fld input:focus ~ .field-icon{color:var(--teal)}
+.eye-btn{position:absolute;right:14px;top:50%;transform:translateY(3px);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:0}
+.err-msg{font-size:11px;color:#DC2626;margin-top:4px;display:none}
+/* password strength */
+.pw-strength{margin-top:6px;display:none}
+.pw-bars{display:flex;gap:4px;margin-bottom:3px}
+.pw-bar{flex:1;height:3px;border-radius:2px;background:#E5E7EB;transition:background .3s}
+.pw-label{font-size:11px;color:var(--muted)}
+/* submit button */
+.submit-btn{width:100%;height:48px;border-radius:10px;border:none;background:var(--teal);color:#fff;font-size:15px;font-weight:600;font-family:var(--fb);cursor:pointer;transition:transform .12s ease, box-shadow .12s ease;margin-top:8px;position:relative;overflow:hidden}
+.submit-btn:hover{background:var(--teal-dark);transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,155,118,.3)}
+.submit-btn:active{transform:scale(.95)}
+.submit-btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+.submit-btn span{display:inline-block;transition:opacity .22s ease}
+.btn-spinner{display:block;width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.divider{display:flex;align-items:center;gap:12px;margin:1.2rem 0}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-text{font-size:12px;color:var(--muted)}
+/* google btn */
+.google-btn{width:100%;height:46px;border-radius:10px;border:1.5px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500;color:var(--navy);cursor:pointer;transition:all .2s;font-family:var(--fb)}
+.google-btn:hover{border-color:var(--teal);background:#F7F9F8}
+.google-icon{width:18px;height:18px}
+.switch-text{text-align:center;margin-top:1.2rem;font-size:13px;color:var(--muted)}
+.switch-link{color:var(--teal);font-weight:500;cursor:pointer;text-decoration:none;border:none;background:none;font-family:var(--fb);font-size:13px}
+/* toast */
+.toast{position:fixed;bottom:2rem;right:2rem;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:1000;transform:translateY(100px);opacity:0;transition:all .3s;max-width:340px;line-height:1.5}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#0F9B76;color:#fff}
+.toast.error{background:#DC2626;color:#fff}
+/* back link */
+.back-link{position:absolute;top:2rem;left:2rem;font-size:13px;color:var(--muted);text-decoration:none;display:flex;align-items:center;gap:4px}
+.back-link:hover{color:var(--teal)}
+@media(max-width:768px){
+  .left{display:none}
+  .right{width:100%;background:var(--navy)}
+  .form-wrap{background:#fff;border-radius:20px;padding:2rem}
+  .right::before{display:none}
+  .back-link{color:rgba(255,255,255,.6);top:1.5rem;left:1.5rem}
+}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="left-bg"></div>
+  <div class="orb1"></div><div class="orb2"></div><div class="orb3"></div>
+  <div class="left-content">
+    <div class="logo"><span class="logo-dot"></span><span class="logo-text">HealthPredict</span></div>
+    <h1 class="left-title">Your health,<br><em>predicted</em> &amp; protected</h1>
+    <p class="left-sub">Create your account to save your health reports, track risk changes over time, and get smarter predictions with every assessment.</p>
+    <div class="features-list">
+      <div class="feat"><div class="feat-icon">🔐</div><div class="feat-text">Secure account — only you can see your data</div></div>
+      <div class="feat"><div class="feat-icon">📊</div><div class="feat-text">Save unlimited health assessments forever</div></div>
+      <div class="feat"><div class="feat-icon">📈</div><div class="feat-text">Track how your health changes month by month</div></div>
+      <div class="feat"><div class="feat-icon">💡</div><div class="feat-text">Personalised recommendations that evolve with you</div></div>
+    </div>
+  </div>
+  <div class="preview-card">
+    <div class="pc-score">82</div>
+    <div class="pc-label">Health score · Today</div>
+    <div class="pc-bar"><div class="pc-bl"><span>Diabetes</span><span style="color:#0F9B76">Low</span></div><div class="pc-bg"><div class="pc-fill" style="width:22%;background:#0F9B76"></div></div></div>
+    <div class="pc-bar"><div class="pc-bl"><span>Hypertension</span><span style="color:#D97706">Med</span></div><div class="pc-bg"><div class="pc-fill" style="width:48%;background:#D97706"></div></div></div>
+    <div class="pc-bar"><div class="pc-bl"><span>Heart</span><span style="color:#0F9B76">Low</span></div><div class="pc-bg"><div class="pc-fill" style="width:18%;background:#0F9B76"></div></div></div>
+  </div>
+</div>
+
+<div class="right">
+  <a class="back-link" href="index.html">← Back to home</a>
+  <div class="form-wrap">
+    <div class="tab-row">
+      <button class="tab active" id="tab-in" onclick="switchTab('in')">Sign in</button>
+      <button class="tab" id="tab-up" onclick="switchTab('up')">Create account</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="form-in" style="display:block">
+      <div class="form-title">Welcome back</div>
+      <div class="form-sub">Sign in to view your health reports</div>
+      <div class="fld">
+        <label>Email address</label>
+        <input type="email" id="in-email" placeholder="you@example.com" autocomplete="email"/>
+        <span class="field-icon">✉️</span>
+        <div class="err-msg" id="in-email-err">Please enter a valid email</div>
+      </div>
+      <div class="fld">
+        <label>Password</label>
+        <input type="password" id="in-pass" placeholder="Enter your password" autocomplete="current-password"/>
+        <span class="field-icon">🔒</span>
+        <button class="eye-btn" type="button" onclick="toggleEye('in-pass',this)">👁️</button>
+        <div class="err-msg" id="in-pass-err">Please enter your password</div>
+      </div>
+      <div style="text-align:right;margin:-6px 0 14px"><button class="switch-link" onclick="showReset()" style="font-size:12px">Forgot password?</button></div>
+      <button class="submit-btn" id="btn-in" onclick="signIn()">
+        <span id="btn-in-text">Sign in</span>
+        <div class="btn-spinner" id="btn-in-spin"></div>
+      </button>
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">or</div><div class="divider-line"></div></div>
+      <button class="google-btn" onclick="signInGoogle()">
+        <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <div class="switch-text">Don't have an account? <button class="switch-link" onclick="switchTab('up')">Create one free →</button></div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div id="form-up" style="display:none">
+      <div class="form-title">Create account</div>
+      <div class="form-sub">Free forever — no credit card needed</div>
+      <div class="fld">
+        <label>Full name</label>
+        <input type="text" id="up-name" placeholder="Your full name" autocomplete="name"/>
+        <span class="field-icon">👤</span>
+        <div class="err-msg" id="up-name-err">Please enter your name</div>
+      </div>
+      <div class="fld">
+        <label>Email address</label>
+        <input type="email" id="up-email" placeholder="you@example.com" autocomplete="email"/>
+        <span class="field-icon">✉️</span>
+        <div class="err-msg" id="up-email-err">Please enter a valid email</div>
+      </div>
+      <div class="fld">
+        <label>Password</label>
+        <input type="password" id="up-pass" placeholder="Create a strong password" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+        <span class="field-icon">🔒</span>
+        <button class="eye-btn" type="button" onclick="toggleEye('up-pass',this)">👁️</button>
+        <div class="err-msg" id="up-pass-err">Password must be at least 8 characters</div>
+        <div class="pw-strength" id="pw-strength">
+          <div class="pw-bars"><div class="pw-bar" id="b1"></div><div class="pw-bar" id="b2"></div><div class="pw-bar" id="b3"></div><div class="pw-bar" id="b4"></div></div>
+          <div class="pw-label" id="pw-label">Enter a password</div>
+        </div>
+      </div>
+      <div class="fld">
+        <label>Confirm password</label>
+        <input type="password" id="up-conf" placeholder="Repeat your password" autocomplete="new-password"/>
+        <span class="field-icon">🔒</span>
+        <div class="err-msg" id="up-conf-err">Passwords do not match</div>
+      </div>
+      <button class="submit-btn" id="btn-up" onclick="signUp()">
+        <span id="btn-up-text">Create my account</span>
+        <div class="btn-spinner" id="btn-up-spin"></div>
+      </button>
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">or</div><div class="divider-line"></div></div>
+      <button class="google-btn" onclick="signInGoogle()">
+        <svg class="google-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continue with Google
+      </button>
+      <div class="switch-text">Already have an account? <button class="switch-link" onclick="switchTab('in')">Sign in →</button></div>
+    </div>
+
+    <!-- RESET PASSWORD -->
+    <div id="form-reset" style="display:none">
+      <div class="form-title">Reset password</div>
+      <div class="form-sub">Enter your email and we'll send a reset link</div>
+      <div class="fld">
+        <label>Email address</label>
+        <input type="email" id="reset-email" placeholder="you@example.com"/>
+        <span class="field-icon">✉️</span>
+      </div>
+      <button class="submit-btn" onclick="resetPassword()">Send reset link</button>
+      <div class="switch-text" style="margin-top:1rem"><button class="switch-link" onclick="switchTab('in')">← Back to sign in</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Ensure Supabase keys are configured (catch masked or missing keys)
+if(!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('YOUR_') || SUPABASE_KEY.includes('YOUR_') || SUPABASE_KEY.includes('*') || SUPABASE_KEY.trim().length<20){
+  document.body.innerHTML = '<div style="text-align:center;padding:2rem;max-width:600px;margin:4rem auto;font-family:var(--fb)"><div style="font-size:40px;margin-bottom:1rem">⚙️</div><h2 style="font-family:var(--fd);font-size:22px;color:var(--navy);margin-bottom:8px">Setup Required</h2><p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6">Supabase keys are not configured correctly. Open <strong>config.js</strong> and paste your Project URL and anon public key. Do NOT commit secrets to source control. After updating, reload this page.</p><a href="index.html" style="display:inline-block;background:var(--teal);color:white;padding:10px 24px;border-radius:50px;text-decoration:none;font-size:14px;font-weight:500">← Back to home</a></div>';
+} else {
+  // Check already logged in
+  sb.auth.getSession().then(({data:{session}})=>{
+    if(session) window.location.href='dashboard.html';
+  });
+}
+
+function switchTab(t){
+  document.getElementById('tab-in').className='tab'+(t==='in'?' active':'');
+  document.getElementById('tab-up').className='tab'+(t==='up'?' active':'');
+  document.getElementById('form-in').style.display=t==='in'?'':'none';
+  document.getElementById('form-up').style.display=t==='up'?'':'none';
+  document.getElementById('form-reset').style.display='none';
+}
+function showReset(){
+  document.getElementById('form-in').style.display='none';
+  document.getElementById('form-reset').style.display='';
+}
+
+function toast(msg,type='success'){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+type+' show';
+  setTimeout(()=>t.className='toast',3500);
+}
+
+function toggleEye(id,btn){
+  var inp=document.getElementById(id);
+  inp.type=inp.type==='password'?'text':'password';
+  btn.textContent=inp.type==='password'?'👁️':'🙈';
+}
+
+function checkStrength(pw){
+  var d=document.getElementById('pw-strength');
+  d.style.display='block';
+  var bars=[1,2,3,4].map(i=>document.getElementById('b'+i));
+  var score=0;
+  if(pw.length>=8)score++;
+  if(/[A-Z]/.test(pw))score++;
+  if(/[0-9]/.test(pw))score++;
+  if(/[^A-Za-z0-9]/.test(pw))score++;
+  var colors=['#DC2626','#D97706','#0F9B76','#076B52'];
+  var labels=['Weak','Fair','Good','Strong'];
+  bars.forEach((b,i)=>{b.style.background=i<score?colors[score-1]:'#E5E7EB'});
+  document.getElementById('pw-label').textContent=score>0?labels[score-1]:'Enter a password';
+  document.getElementById('pw-label').style.color=score>0?colors[score-1]:'#5A7184';
+}
+
+function setLoading(btn,spin,text,on){
+  var b = document.getElementById(btn);
+  var s = document.getElementById(spin);
+  var t = document.getElementById(text);
+  if(b) b.disabled = on;
+  if(t){ t.style.transition = 'opacity .22s ease'; t.style.opacity = on ? 0 : 1; }
+  if(s){ s.style.transition = 'opacity .22s ease, transform .22s ease'; s.style.opacity = on ? 1 : 0; s.style.transform = on ? 'translate(-50%,-50%) scale(1)' : 'translate(-50%,-50%) scale(.8)'; }
+}
+
+function validate(id,errId,check){
+  var el=document.getElementById(id),err=document.getElementById(errId);
+  var ok=check(el.value);
+  el.className=ok?'':'error';
+  err.style.display=ok?'none':'block';
+  return ok;
+}
+
+async function signIn(){
+  var emailOk=validate('in-email','in-email-err',v=>/\S+@\S+\.\S+/.test(v));
+  var passOk=validate('in-pass','in-pass-err',v=>v.length>0);
+  if(!emailOk||!passOk)return;
+  setLoading('btn-in','btn-in-spin','btn-in-text',true);
+  var {error}=await sb.auth.signInWithPassword({
+    email:document.getElementById('in-email').value,
+    password:document.getElementById('in-pass').value
+  });
+  setLoading('btn-in','btn-in-spin','btn-in-text',false);
+  if(error){toast('❌ '+error.message,'error');return;}
+  toast('✅ Welcome back! Redirecting...','success');
+  setTimeout(()=>window.location.href='dashboard.html',1200);
+}
+
+async function signUp(){
+  var nameOk=validate('up-name','up-name-err',v=>v.trim().length>1);
+  var emailOk=validate('up-email','up-email-err',v=>/\S+@\S+\.\S+/.test(v));
+  var passOk=validate('up-pass','up-pass-err',v=>v.length>=8);
+  var conf=document.getElementById('up-conf').value;
+  var pass=document.getElementById('up-pass').value;
+  var confOk=validate('up-conf','up-conf-err',()=>conf===pass&&conf.length>0);
+  if(!nameOk||!emailOk||!passOk||!confOk)return;
+  setLoading('btn-up','btn-up-spin','btn-up-text',true);
+  var {error}=await sb.auth.signUp({
+    email:document.getElementById('up-email').value,
+    password:pass,
+    options:{data:{full_name:document.getElementById('up-name').value}}
+  });
+  setLoading('btn-up','btn-up-spin','btn-up-text',false);
+  if(error){toast('❌ '+error.message,'error');return;}
+  toast('✅ Account created! Check your email to verify, then sign in.','success');
+  setTimeout(()=>switchTab('in'),2500);
+}
+
+async function signInGoogle(){
+  await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/dashboard.html'}});
+}
+
+async function resetPassword(){
+  var email=document.getElementById('reset-email').value;
+  if(!/\S+@\S+\.\S+/.test(email)){toast('Please enter a valid email','error');return;}
+  var {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/auth.html'});
+  if(error){toast('❌ '+error.message,'error');return;}
+  toast('✅ Reset link sent! Check your inbox.','success');
+}
+
+// Enter key submit
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(document.getElementById('form-in').style.display!=='none')signIn();
+  else if(document.getElementById('form-up').style.display!=='none')signUp();
+});
+</script>
+</body>
+</html>

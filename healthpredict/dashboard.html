@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HealthPredict — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#0F9B76;--tl:#E0F5EE;--td:#076B52;--navy:#0D1B2A;--off:#F7F9F8;--muted:#5A7184;--bdr:#D8E6E0;--fb:'DM Sans',sans-serif;--fd:'DM Serif Display',serif;}
+body{font-family:var(--fb);background:var(--off);color:var(--navy);min-height:100vh}
+/* NAV */
+nav{background:#fff;border-bottom:1px solid var(--bdr);padding:0 2rem;position:sticky;top:0;z-index:50}
+.ni{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font-family:var(--fd);font-size:20px;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:8px}
+.ld{width:9px;height:9px;background:var(--teal);border-radius:50%}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-user{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--tl);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--td)}
+.nav-btn{font-size:13px;padding:7px 16px;border-radius:20px;border:1px solid var(--bdr);background:#fff;color:var(--navy);cursor:pointer;font-family:var(--fb);text-decoration:none;transition:all .2s}
+.nav-btn:hover{border-color:var(--teal);color:var(--teal)}
+.nav-btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.nav-btn.primary:hover{background:var(--td)}
+/* LOADING SCREEN */
+.loading-screen{position:fixed;inset:0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:2rem}
+.loading-dot{width:40px;height:40px;border-radius:50%;border:3px solid var(--tl);border-top-color:var(--teal);animation:spin .8s linear infinite;margin-bottom:1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Skeleton loaders */
+.skeleton-wrap{max-width:920px;width:100%}
+.skeleton-header{display:flex;align-items:center;gap:12px}
+.skeleton-line{height:12px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;border-radius:6px;animation:pulse 1.6s ease-in-out infinite;margin-top:8px}
+.skeleton-circle{background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;border-radius:50%;animation:pulse 1.6s ease-in-out infinite}
+.skeleton-card{background:#fff;border-radius:12px;border:1px solid var(--bdr);padding:12px;flex:1}
+.skeleton-report{height:84px;border-radius:12px;margin-bottom:12px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%{background-position:200% 0}50%{background-position:0 0}100%{background-position:200% 0}}
+/* CONTAINER */
+.wrap{max-width:960px;margin:0 auto;padding:2rem}
+/* STEPS */
+.snav{display:flex;gap:0;margin-bottom:2rem;background:#fff;border-radius:12px;border:1px solid var(--bdr);padding:6px}
+.si{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:8px;font-size:13px;color:var(--muted);transition:all .2s}
+.si.active{background:var(--teal);color:#fff}.si.done{color:var(--teal)}
+.sn{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.si.active .sn{background:rgba(255,255,255,.3);border-color:transparent}
+.si.done .sn{background:var(--tl);border-color:var(--teal);color:var(--teal)}
+/* CARD */
+.card{background:#fff;border-radius:16px;border:1px solid var(--bdr);padding:1.8rem;margin-bottom:1rem}
+.ct{font-size:16px;font-weight:600;color:var(--navy);margin-bottom:1.4rem;display:flex;align-items:center;gap:8px}
+/* FORM */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.f input{width:100%;height:40px;padding:0 12px;font-size:14px;font-family:var(--fb);border:1px solid var(--bdr);border-radius:8px;background:#fff;color:var(--navy);outline:none;transition:border-color .2s}
+.f input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,155,118,.08)}
+.fh{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.sw{display:flex;align-items:center;gap:12px}
+.sw input[type=range]{flex:1;height:4px;accent-color:var(--teal);cursor:pointer}
+.sv{min-width:64px;text-align:right;font-size:15px;font-weight:600;color:var(--navy)}
+.su{font-size:11px;color:var(--muted);font-weight:400}
+.tg{display:flex;gap:6px;flex-wrap:wrap}
+.tb{padding:7px 14px;font-size:13px;font-family:var(--fb);border:1px solid var(--bdr);border-radius:8px;background:#fff;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.tb:hover{border-color:var(--teal);color:var(--teal)}
+.tb.sel{background:var(--tl);border-color:var(--teal);color:var(--td);font-weight:500}
+.bpp{display:flex;gap:10px;margin-top:10px;align-items:center}
+.bpb{flex:1;background:var(--off);border-radius:8px;padding:10px;text-align:center;border:1px solid var(--bdr)}
+.bpv{font-size:22px;font-weight:600;color:var(--navy)}
+.bpl{font-size:11px;color:var(--muted);margin-top:2px}
+.ibadge{display:inline-block;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:500}
+.ab{border-radius:10px;padding:10px 14px;font-size:13px;margin-top:8px;display:none;line-height:1.6}
+.aw{background:#FFFBEB;border:1px solid #FCD34D;color:#7A4F00}
+.ae{background:#FEF2F2;border:1px solid #FECACA;color:#9B1C1C}
+/* BUTTONS */
+.br{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem}
+.btn{padding:10px 24px;border-radius:50px;font-size:14px;font-family:var(--fb);cursor:pointer;border:1px solid var(--bdr);background:#fff;color:var(--navy);font-weight:500;transition:transform .12s ease, box-shadow .12s ease}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.7;cursor:not-allowed;transform:none}
+.btn span{display:inline-block;transition:opacity .22s ease}
+.btn-spinner{display:block;width:18px;height:18px;border:2px solid rgba(0,0,0,.12);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease}
+.btnp{background:var(--teal);border-color:var(--teal);color:#fff}
+.btnp:hover{background:var(--td);border-color:var(--td);color:#fff}
+.btnp .btn-spinner{border:2px solid rgba(255,255,255,.3);border-top-color:#fff}
+/* RESULT */
+.rh{background:var(--navy);border-radius:16px;padding:2rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:2rem}
+.sc{width:90px;height:90px;border-radius:50%;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.sn2{font-family:var(--fd);font-size:36px;line-height:1}
+.so{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.rht h2{font-family:var(--fd);font-size:22px;color:#fff;margin-bottom:4px}
+.rht p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.5}
+.mr{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.mb{background:#fff;border-radius:12px;border:1px solid var(--bdr);padding:1rem;text-align:center}
+.ml{font-size:11px;color:var(--muted);margin-bottom:4px}
+.mv{font-size:22px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block}
+.rc2{background:#fff;border-radius:16px;border:1px solid var(--bdr);padding:1.5rem;margin-bottom:1rem}
+.rr{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.rr:last-child{margin-bottom:0}
+.rn{font-size:14px;color:var(--navy);width:150px;flex-shrink:0}
+.rb2{flex:1;height:8px;background:var(--off);border-radius:4px;overflow:hidden}
+.rf{height:100%;border-radius:4px;transition:width 1s ease}
+.rl2{font-size:12px;font-weight:500;width:62px;text-align:center;padding:2px 0;border-radius:20px}
+.recc{border-radius:16px;padding:1.5rem;margin-bottom:1rem}
+.rg{background:var(--tl);border:1px solid rgba(15,155,118,.2)}
+.rw{background:#FEF2F2;border:1px solid #FECACA}
+.ri{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;font-size:14px;line-height:1.6}
+.ri:last-child{margin-bottom:0}
+.rd{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.ub{background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:1.2rem;margin-bottom:1rem;display:flex;gap:10px}
+.ut{font-size:13px;color:#9B1C1C;line-height:1.7}
+.ut strong{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+/* save success banner */
+.save-banner{background:var(--tl);border:1px solid rgba(15,155,118,.3);border-radius:12px;padding:12px 16px;margin-bottom:1rem;font-size:13px;color:var(--td);display:flex;align-items:center;gap:8px}
+/* colors */
+.lc{color:#076B52;background:#DCF5EB}.mc{color:#7A4F00;background:#FEF3CD}.hc{color:#9B1C1C;background:#FDEAEA}
+.bn{color:#076B52;background:#DCF5EB}.bu{color:#185FA5;background:#EBF3FD}
+.bov{color:#7A4F00;background:#FEF3CD}.bob{color:#9B1C1C;background:#FDEAEA}
+/* toast */
+.toast{position:fixed;bottom:2rem;right:2rem;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:1000;transform:translateY(100px);opacity:0;transition:all .3s;max-width:340px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#0F9B76;color:#fff}
+.toast.error{background:#DC2626;color:#fff}
+@media(max-width:600px){.g2{grid-template-columns:1fr}.mr{grid-template-columns:1fr 1fr}.rh{flex-direction:column;text-align:center}.si span:not(.sn){display:none}}
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loading">
+  <div class="skeleton-wrap">
+    <div class="skeleton-header">
+      <div class="skeleton-circle" style="width:80px;height:80px"></div>
+      <div style="flex:1;margin-left:16px">
+        <div class="skeleton-line" style="width:40%"></div>
+        <div class="skeleton-line" style="width:30%"></div>
+      </div>
+    </div>
+    <div class="skeleton-summary" style="margin-top:20px;display:flex;gap:12px">
+      <div class="skeleton-card"><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:40%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:40%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:40%"></div></div>
+      <div class="skeleton-card"><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:40%"></div></div>
+    </div>
+    <div class="skeleton-reports" style="margin-top:20px">
+      <div class="skeleton-report"></div>
+      <div class="skeleton-report"></div>
+      <div class="skeleton-report"></div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="ni">
+    <a class="logo" href="index.html"><span class="ld"></span>HealthPredict</a>
+    <div class="nav-right">
+      <a class="nav-btn" href="history.html">📋 My Reports</a>
+      <div class="nav-user">
+        <div class="nav-avatar" id="nav-initials">?</div>
+        <span id="nav-name" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      </div>
+      <button class="nav-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div style="margin-bottom:1.5rem">
+    <h1 style="font-family:var(--fd);font-size:28px;color:var(--navy);margin-bottom:4px">Health Assessment</h1>
+    <p style="font-size:14px;color:var(--muted)">Your results will be saved automatically to your account</p>
+  </div>
+  <div class="snav">
+    <div class="si active" id="sn1"><div class="sn">1</div><span>Basic Info</span></div>
+    <div class="si" id="sn2"><div class="sn">2</div><span>Medical</span></div>
+    <div class="si" id="sn3"><div class="sn">3</div><span>Lifestyle</span></div>
+    <div class="si" id="sn4"><div class="sn">4</div><span>Report</span></div>
+  </div>
+
+  <!-- P1 -->
+  <div id="p1">
+    <div class="card">
+      <div class="ct"><span>👤</span> About you</div>
+      <div class="g2">
+        <div class="f"><label>Full name</label><input id="name" type="text" placeholder="Your full name"/></div>
+        <div class="f"><label>Age (years)</label><input id="age" type="number" min="1" max="120" placeholder="e.g. 35"/></div>
+      </div>
+      <div class="f"><label>Gender</label>
+        <div class="tg" id="gender">
+          <button class="tb sel" onclick="pick(this,'gender')">Male</button>
+          <button class="tb" onclick="pick(this,'gender')">Female</button>
+          <button class="tb" onclick="pick(this,'gender')">Other</button>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="f"><label>Height (cm)</label><input id="height" type="number" min="50" max="250" placeholder="e.g. 170"/></div>
+        <div class="f"><label>Weight (kg)</label><input id="weight" type="number" min="10" max="300" placeholder="e.g. 70"/></div>
+      </div>
+    </div>
+    <div class="br"><button class="btn btnp" onclick="go(2)"><span>Continue →</span><div class="btn-spinner" aria-hidden="true"></div></button></div>
+  </div>
+
+  <!-- P2 -->
+  <div id="p2" style="display:none">
+    <div class="card">
+      <div class="ct"><span>🩺</span> Medical measurements</div>
+      <div class="f">
+        <label>Systolic BP — the UPPER / BIGGER number on your BP machine (mmHg)</label>
+        <div class="sw"><input type="range" id="sys" min="80" max="200" value="120" step="1" oninput="refreshBP()">
+          <div class="sv"><span id="sys-v">120</span><span class="su"> mmHg</span></div></div>
+        <div class="fh">Normal: 90–120 &nbsp;|&nbsp; e.g. if machine shows <strong>138</strong>/90 → this is <strong>138</strong></div>
+      </div>
+      <div class="f">
+        <label>Diastolic BP — the LOWER / SMALLER number (mmHg)</label>
+        <div class="sw"><input type="range" id="dia" min="40" max="130" value="80" step="1" oninput="refreshBP()">
+          <div class="sv"><span id="dia-v">80</span><span class="su"> mmHg</span></div></div>
+        <div class="fh">Normal: 60–80 &nbsp;|&nbsp; e.g. if machine shows 138/<strong>90</strong> → this is <strong>90</strong></div>
+      </div>
+      <div class="bpp">
+        <div class="bpb"><div class="bpv" id="bpS">120</div><div class="bpl">Systolic (upper)</div></div>
+        <div style="font-size:24px;font-weight:300;color:var(--muted);align-self:center">/</div>
+        <div class="bpb"><div class="bpv" id="bpD">80</div><div class="bpl">Diastolic (lower)</div></div>
+        <div style="align-self:center"><span class="ibadge" id="bp-badge" style="background:#DCF5EB;color:#076B52">Normal</span></div>
+      </div>
+      <div class="ab ae" id="bp-err">⚠️ Lower number cannot exceed upper number. Please fix sliders.</div>
+      <div class="f" style="margin-top:1.2rem">
+        <label>Fasting blood sugar — after 8 hours without eating (mg/dL)</label>
+        <div class="sw"><input type="range" id="sugar" min="60" max="400" value="100" step="1" oninput="refreshSugar()">
+          <div class="sv"><span id="sugar-v">100</span><span class="su"> mg/dL</span></div></div>
+        <div class="fh">Normal: &lt;100 &nbsp;|&nbsp; Pre-diabetic: 100–125 &nbsp;|&nbsp; Diabetic: 126+</div>
+        <div class="ab" id="sugar-al"></div>
+      </div>
+      <div class="f">
+        <label>Cholesterol (from blood test)</label>
+        <div class="tg" id="chol">
+          <button class="tb sel" onclick="pick(this,'chol')">Normal (&lt;200)</button>
+          <button class="tb" onclick="pick(this,'chol')">Borderline (200–239)</button>
+          <button class="tb" onclick="pick(this,'chol')">High (240+)</button>
+        </div>
+      </div>
+      <div class="f">
+        <label>Family history of chronic disease</label>
+        <div class="tg" id="fam">
+          <button class="tb sel" onclick="pick(this,'fam')">None</button>
+          <button class="tb" onclick="pick(this,'fam')">Diabetes</button>
+          <button class="tb" onclick="pick(this,'fam')">Heart disease</button>
+          <button class="tb" onclick="pick(this,'fam')">Both</button>
+        </div>
+      </div>
+    </div>
+    <div class="br"><button class="btn" onclick="go(1)"><span>← Back</span><div class="btn-spinner" aria-hidden="true"></div></button><button class="btn btnp" onclick="goP3()"><span>Continue →</span><div class="btn-spinner" aria-hidden="true"></div></button></div>
+  </div>
+
+  <!-- P3 -->
+  <div id="p3" style="display:none">
+    <div class="card">
+      <div class="ct"><span>🏃</span> Your lifestyle</div>
+      <div class="f"><label>Smoking</label><div class="tg" id="smoke"><button class="tb sel" onclick="pick(this,'smoke')">Never smoked</button><button class="tb" onclick="pick(this,'smoke')">Occasionally</button><button class="tb" onclick="pick(this,'smoke')">Daily smoker</button></div></div>
+      <div class="f"><label>Alcohol</label><div class="tg" id="alc"><button class="tb sel" onclick="pick(this,'alc')">None</button><button class="tb" onclick="pick(this,'alc')">Occasional</button><button class="tb" onclick="pick(this,'alc')">Regular</button></div></div>
+      <div class="f"><label>Exercise frequency</label><div class="tg" id="exer"><button class="tb" onclick="pick(this,'exer')">Daily</button><button class="tb sel" onclick="pick(this,'exer')">3–4x / week</button><button class="tb" onclick="pick(this,'exer')">Once a week</button><button class="tb" onclick="pick(this,'exer')">Rarely</button><button class="tb" onclick="pick(this,'exer')">Never</button></div></div>
+      <div class="f"><label>Diet type</label><div class="tg" id="diet"><button class="tb" onclick="pick(this,'diet')">Vegan</button><button class="tb sel" onclick="pick(this,'diet')">Vegetarian</button><button class="tb" onclick="pick(this,'diet')">Non-vegetarian</button></div></div>
+      <div class="f"><label>Sleep hours per night</label>
+        <div class="sw"><input type="range" id="sleep" min="2" max="12" value="7" step="1" oninput="document.getElementById('sleep-v').textContent=this.value"><div class="sv"><span id="sleep-v">7</span><span class="su"> hrs</span></div></div>
+      </div>
+      <div class="f"><label>Stress level (1=calm, 10=very stressed)</label>
+        <div class="sw"><input type="range" id="stress" min="1" max="10" value="4" step="1" oninput="document.getElementById('stress-v').textContent=this.value"><div class="sv"><span id="stress-v">4</span><span class="su"> /10</span></div></div>
+      </div>
+    </div>
+    <div class="br"><button class="btn" onclick="go(2)">← Back</button><button id="gen-btn" class="btn btnp" onclick="gen()"><span id="gen-text">Generate my report →</span><div class="btn-spinner" id="gen-spin"></div></button></div>
+  </div>
+
+  <!-- P4 RESULT -->
+  <div id="p4" style="display:none">
+    <div id="res"></div>
+    <div class="br" style="margin-top:1rem">
+      <button class="btn" onclick="go(1)"><span>New assessment</span><div class="btn-spinner" aria-hidden="true"></div></button>
+      <a class="btn" href="history.html">📋 View all my reports</a>
+      <button class="btn btnp" onclick="window.print()"><span>Print / Save PDF</span><div class="btn-spinner" aria-hidden="true"></div></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var currentUser=null;
+
+// Auth guard with timeout protection
+(async()=>{
+  // mark loading area busy for assistive tech
+  var loadingEl = document.getElementById('loading');
+  if(loadingEl) loadingEl.setAttribute('aria-busy','true');
+  // If Supabase keys not configured yet, show helpful message
+  if(!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('YOUR_') || SUPABASE_KEY.includes('YOUR_') || SUPABASE_KEY.includes('*') || SUPABASE_KEY.trim().length<20){
+    document.getElementById('loading').innerHTML='<div style="text-align:center;padding:2rem;max-width:400px"><div style="font-size:40px;margin-bottom:1rem">⚙️</div><h2 style="font-family:var(--fd);font-size:22px;color:var(--navy);margin-bottom:8px">Setup Required</h2><p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6">Your Supabase keys are not configured correctly. Open <strong>config.js</strong> and paste your Project URL and anon public key (replace any masked value like <code>******</code>). Do NOT commit secrets to source control. After updating, reload this page.</p><a href="index.html" style="display:inline-block;background:var(--teal);color:white;padding:10px 24px;border-radius:50px;text-decoration:none;font-size:14px;font-weight:500">← Back to home</a></div>';
+    if(loadingEl) loadingEl.removeAttribute('aria-busy');
+    return;
+  }
+  // Timeout — if Supabase takes more than 6 seconds, redirect to auth
+  var timeout=setTimeout(()=>{window.location.href='auth.html';},6000);
+  try{
+    var {data:{session},error}=await sb.auth.getSession();
+    clearTimeout(timeout);
+    if(error||!session){
+      if(loadingEl) loadingEl.removeAttribute('aria-busy');
+      window.location.href='auth.html';return;
+    }
+    currentUser=session.user;
+    var name=session.user.user_metadata?.full_name||session.user.email||'User';
+    var initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('nav-initials').textContent=initials;
+    document.getElementById('nav-name').textContent=name.split(' ')[0];
+    if(name&&!name.includes('@')) document.getElementById('name').value=name;
+    if(loadingEl){ loadingEl.style.display='none'; loadingEl.removeAttribute('aria-busy'); }
+  }catch(e){
+    clearTimeout(timeout);
+    if(loadingEl) loadingEl.removeAttribute('aria-busy');
+    window.location.href='auth.html';
+  }
+})();
+
+async function logout(){
+  await sb.auth.signOut();
+  window.location.href='auth.html';
+}
+
+function pick(el,g){document.querySelectorAll('#'+g+' .tb').forEach(b=>b.classList.remove('sel'));el.classList.add('sel')}
+function gP(g){var b=document.querySelector('#'+g+' .tb.sel');return b?b.textContent.trim():''}
+
+function go(n){
+  [1,2,3,4].forEach(i=>document.getElementById('p'+i).style.display=i===n?'':'none');
+  ['sn1','sn2','sn3','sn4'].forEach((id,i)=>{
+    var e=document.getElementById(id);
+    e.className='si'+(i+1===n?' active':i+1<n?' done':'');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function refreshBP(){
+  var s=+document.getElementById('sys').value,d=+document.getElementById('dia').value;
+  document.getElementById('sys-v').textContent=s;document.getElementById('dia-v').textContent=d;
+  document.getElementById('bpS').textContent=s;document.getElementById('bpD').textContent=d;
+  var err=document.getElementById('bp-err'),badge=document.getElementById('bp-badge');
+  if(d>=s){err.style.display='block';badge.textContent='Invalid ⚠️';badge.style.cssText='background:#FDEAEA;color:#9B1C1C;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:500';return;}
+  err.style.display='none';
+  var st,bc;
+  if(s>=140||d>=90){st='High';bc='background:#FDEAEA;color:#9B1C1C'}
+  else if(s>=130||d>=85){st='Elevated';bc='background:#FEF3CD;color:#7A4F00'}
+  else if(s>=120){st='Normal-high';bc='background:#FEF3CD;color:#7A4F00'}
+  else{st='Normal';bc='background:#DCF5EB;color:#076B52'}
+  badge.textContent=st;badge.style.cssText=bc+';padding:4px 14px;border-radius:20px;font-size:12px;font-weight:500';
+}
+function refreshSugar(){
+  var s=+document.getElementById('sugar').value;document.getElementById('sugar-v').textContent=s;
+  var a=document.getElementById('sugar-al');
+  if(s>=126){a.style.display='block';a.className='ab ae';a.textContent='🚨 '+s+' mg/dL is in the DIABETIC range (126+). Needs medical attention.'}
+  else if(s>=100){a.style.display='block';a.className='ab aw';a.textContent='⚠️ '+s+' mg/dL is PRE-DIABETIC (100–125). Lifestyle changes are urgently needed.'}
+  else a.style.display='none';
+}
+function goP3(){
+  if(+document.getElementById('dia').value>=+document.getElementById('sys').value){
+    document.getElementById('bp-err').style.display='block';
+    document.getElementById('bp-err').scrollIntoView({behavior:'smooth',block:'center'});return;
+  }
+  go(3);
+}
+
+function cD(sg,bmi,age,fam,ex,ch){var s=0;if(sg>=200)s+=65;else if(sg>=126)s+=60;else if(sg>=110)s+=30;else if(sg>=100)s+=18;if(bmi>=35)s+=15;else if(bmi>=30)s+=10;else if(bmi>=25)s+=5;if(age>=55)s+=10;else if(age>=45)s+=6;else if(age>=35)s+=3;if(fam==='Diabetes'||fam==='Both')s+=12;if(ex==='Never')s+=8;else if(ex==='Rarely')s+=4;if(ch.includes('High'))s+=6;else if(ch.includes('Borderline'))s+=3;return Math.min(s,100)}
+function cB(sys,dia,sm,st,al,age){var s=0;if(sys>=160||dia>=100)s+=60;else if(sys>=140||dia>=90)s+=44;else if(sys>=130||dia>=85)s+=26;else if(sys>=120)s+=10;if(sm==='Daily smoker')s+=18;else if(sm==='Occasionally')s+=8;if(st>=8)s+=14;else if(st>=6)s+=8;if(al==='Regular')s+=10;if(age>=55)s+=10;else if(age>=45)s+=5;return Math.min(s,100)}
+function cO(bmi,ex,sl,st,di){var s=0;if(bmi>=35)s+=50;else if(bmi>=30)s+=38;else if(bmi>=27)s+=22;else if(bmi>=25)s+=12;else if(bmi<18.5)s+=14;if(ex==='Never')s+=20;else if(ex==='Rarely')s+=12;else if(ex==='Once a week')s+=5;if(sl<5)s+=12;else if(sl<6)s+=7;if(st>=8)s+=8;if(di==='Non-vegetarian')s+=5;return Math.min(s,100)}
+function cH(sg,ch,sm,bpS,age,fam,ex){var s=0;if(sg>=200)s+=30;else if(sg>=126)s+=25;else if(sg>=100)s+=10;if(ch.includes('High'))s+=28;else if(ch.includes('Borderline'))s+=14;if(sm==='Daily smoker')s+=24;else if(sm==='Occasionally')s+=12;if(bpS>=44)s+=20;else if(bpS>=26)s+=14;else if(bpS>=10)s+=6;if(age>=65)s+=16;else if(age>=55)s+=10;else if(age>=45)s+=5;if(fam==='Heart disease'||fam==='Both')s+=18;if(ex==='Never')s+=10;else if(ex==='Rarely')s+=5;return Math.min(s,100)}
+function overall(ds,bs,os,hs,sl,st,ex,sm,bmi){
+  var score=100-Math.round(ds*.28+bs*.24+os*.18+hs*.18);
+  var hi=[ds,bs,os,hs].filter(x=>x>=60).length,cr=[ds,bs,os,hs].filter(x=>x>=80).length;
+  if(cr>=2)score=Math.min(score,25);else if(cr===1)score=Math.min(score,40);else if(hi>=3)score=Math.min(score,40);else if(hi>=2)score=Math.min(score,50);else if(hi===1)score=Math.min(score,63);
+  var adj=0;
+  if(sl>=7&&sl<=9)adj+=3;else if(sl<5)adj-=5;if(st<=3)adj+=3;else if(st>=8)adj-=5;
+  if(ex==='Daily')adj+=5;else if(ex==='3–4x / week')adj+=3;else if(ex==='Never')adj-=5;
+  if(sm==='Never smoked')adj+=3;else if(sm==='Daily smoker')adj-=6;
+  if(bmi>=18.5&&bmi<25)adj+=3;else if(bmi<16||bmi>=35)adj-=5;
+  score+=Math.max(-12,Math.min(12,adj));
+  if(cr>=2)score=Math.min(score,30);else if(cr===1)score=Math.min(score,45);else if(hi>=3)score=Math.min(score,45);else if(hi>=2)score=Math.min(score,55);else if(hi===1)score=Math.min(score,68);
+  return Math.max(5,Math.min(100,Math.round(score)));
+}
+function rl(s){return s>=60?'High':s>=30?'Medium':'Low'}
+function rc(r){return r==='High'?'#DC2626':r==='Medium'?'#D97706':'#0F9B76'}
+function rb(r){return r==='High'?'hc':r==='Medium'?'mc':'lc'}
+function bmiCat(b){if(b<16)return{l:'Severely underweight',c:'bu'};if(b<18.5)return{l:'Underweight',c:'bu'};if(b<25)return{l:'Normal weight',c:'bn'};if(b<30)return{l:'Overweight',c:'bov'};if(b<35)return{l:'Obese',c:'bob'};return{l:'Severely obese',c:'bob'}}
+
+function toast(msg,type='success'){var t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.className='toast',3500)}
+
+// Simple loading toggle for the Generate button
+function setLoadingGen(on){
+  var b=document.getElementById('gen-btn');
+  if(!b)return;
+  var t=document.getElementById('gen-text');
+  var s=document.getElementById('gen-spin');
+  b.disabled = on;
+  if(t){ t.style.transition='opacity .22s ease'; t.style.opacity = on ? 0 : 1; }
+  if(s){ s.style.transition='opacity .22s ease, transform .22s ease'; s.style.opacity = on ? 1 : 0; s.style.transform = on ? 'translate(-50%,-50%) scale(1)' : 'translate(-50%,-50%) scale(.8)'; }
+}
+
+async function saveToDatabase(data){
+  if(!currentUser)return;
+  var {error}=await sb.from('assessments').insert([{
+    user_id:currentUser.id,
+    full_name:data.name,age:data.age,gender:data.gender,
+    height_cm:data.height,weight_kg:data.weight,bmi:parseFloat(data.bmi.toFixed(1)),
+    systolic:data.sys,diastolic:data.dia,blood_sugar:data.sugar,
+    cholesterol:data.chol,family_history:data.fam,
+    smoking:data.smoke,alcohol:data.alc,exercise:data.exer,
+    diet:data.diet,sleep_hours:data.sleep,stress_level:data.stress,
+    diabetes_score:data.ds,bp_score:data.bs,obesity_score:data.os,heart_score:data.hs,
+    overall_score:data.total,
+    diabetes_risk:data.dR,bp_risk:data.bpR,obesity_risk:data.obR,heart_risk:data.htR
+  }]);
+  if(error){console.error('Save error:',error);toast('⚠️ Could not save to database: '+error.message,'error');}
+  else toast('✅ Report saved to your account!','success');
+}
+
+async function gen(){
+  setLoadingGen(true);
+  var name=document.getElementById('name').value||currentUser?.user_metadata?.full_name||'You';
+  var age=parseInt(document.getElementById('age').value)||30;
+  var h=parseFloat(document.getElementById('height').value)||170;
+  var w=parseFloat(document.getElementById('weight').value)||70;
+  var sys=+document.getElementById('sys').value,dia=+document.getElementById('dia').value;
+  var sugar=+document.getElementById('sugar').value,sleep=+document.getElementById('sleep').value;
+  var stress=+document.getElementById('stress').value;
+  var smoke=gP('smoke'),alc=gP('alc'),exer=gP('exer'),chol=gP('chol'),fam=gP('fam'),diet=gP('diet'),gender=gP('gender');
+  var bmi=w/((h/100)**2),bmiR=bmiCat(bmi);
+  var ds=cD(sugar,bmi,age,fam,exer,chol),bs=cB(sys,dia,smoke,stress,alc,age);
+  var os=cO(bmi,exer,sleep,stress,diet),hs=cH(sugar,chol,smoke,bs,age,fam,exer);
+  var dR=rl(ds),bpR=rl(bs),obR=rl(os),htR=rl(hs);
+  var total=overall(ds,bs,os,hs,sleep,stress,exer,smoke,bmi);
+  var sc=total>=70?'#0F9B76':total>=50?'#D97706':'#DC2626';
+  var sl=total>=70?'Good health':total>=50?'Moderate — needs attention':'Poor health — see a doctor';
+  var scls=total>=70?'lc':total>=50?'mc':'hc';
+  var urgent=[];
+  if(sugar>=126)urgent.push('Blood sugar <strong>'+sugar+' mg/dL</strong> is in the <strong>diabetic range</strong>. Get HbA1c test immediately.');
+  else if(sugar>=100)urgent.push('Blood sugar <strong>'+sugar+' mg/dL</strong> is <strong>pre-diabetic</strong>. Lifestyle changes needed now.');
+  if(sys>=140||dia>=90)urgent.push('BP <strong>'+sys+'/'+dia+' mmHg</strong> is <strong>High</strong>. Risk of stroke and kidney failure.');
+  if(htR==='High')urgent.push('<strong>Heart disease risk is High.</strong> Consult a cardiologist for ECG and lipid profile.');
+  if(bmi<16)urgent.push('BMI <strong>'+bmi.toFixed(1)+'</strong> — severely underweight. See a doctor for nutritional assessment.');
+  var bpLabel=sys>=140||dia>=90?'High':sys>=130||dia>=85?'Elevated':'Normal';
+  var bpCls=sys>=140||dia>=90?'hc':sys>=130||dia>=85?'mc':'lc';
+  var sgLabel=sugar>=126?'Diabetic range':sugar>=100?'Pre-diabetic':'Normal';
+  var sgCls=sugar>=126?'hc':sugar>=100?'mc':'lc';
+  var cholS=chol.split(' ')[0],cholC=chol.includes('High')?'hc':chol.includes('Borderline')?'mc':'lc';
+  var recs=[];
+  if(dR==='High')recs.push('🩸 <strong>Diabetes — urgent:</strong> HbA1c test immediately. Eliminate sugary drinks, white rice, maida, sweets completely.');
+  else if(dR==='Medium')recs.push('🩸 <strong>Diabetes risk:</strong> Cut refined carbs and sugar. 30 min brisk walk daily. Blood sugar test every 3 months.');
+  if(bpR==='High')recs.push('❤️ <strong>BP — urgent:</strong> Reduce salt &lt;5g/day. Avoid pickles, packaged food. Ask doctor about medication.');
+  else if(bpR==='Medium')recs.push('❤️ <strong>Blood pressure:</strong> Monitor weekly. Reduce salt, 10 min deep breathing daily.');
+  if(htR==='High')recs.push('🫀 <strong>Heart — urgent:</strong> Get lipid profile, ECG. Reduce fried food, ghee, red meat. Increase omega-3 foods.');
+  else if(htR==='Medium')recs.push('🫀 <strong>Heart health:</strong> Get lipid profile test. Increase fibre — vegetables, oats, legumes.');
+  if(obR==='High'||obR==='Medium')recs.push('⚖️ <strong>Weight:</strong> 30+ min exercise daily. 5% weight loss dramatically reduces diabetes and heart risk.');
+  if(smoke!=='Never smoked')recs.push('🚬 <strong>Smoking:</strong> Quitting is the highest impact action for heart and lung health. Seek support.');
+  if(sleep<6)recs.push('😴 <strong>Sleep:</strong> Poor sleep raises blood sugar and weight. Fixed bedtime, no screens 1hr before bed. Target 7–8 hrs.');
+  if(stress>=7)recs.push('🧘 <strong>Stress:</strong> High cortisol raises BP and blood sugar. 10–15 min daily meditation or yoga.');
+  if(bmi<18.5)recs.push('🥗 <strong>Underweight:</strong> Eat calorie-dense foods — nuts, dairy, eggs, whole grains, legumes daily.');
+  if(alc==='Regular')recs.push('🍺 <strong>Alcohol:</strong> Raises BP and blood sugar. Max 1 drink/week, or eliminate if diabetic or hypertensive.');
+  if(recs.length===0)recs.push('✅ Great health! Keep your current habits. Annual checkup recommended as prevention.');
+  var hasU=urgent.length>0;
+  // show quick skeleton in result area and mark busy
+  var resEl = document.getElementById('res');
+  if(resEl){ resEl.setAttribute('aria-busy','true'); resEl.innerHTML = '<div class="skeleton-wrap"><div class="skeleton-report" style="height:160px;margin-bottom:12px"></div><div class="skeleton-report" style="height:120px;margin-bottom:12px"></div></div>'; }
+
+  var html='<div class="save-banner">✅ This report has been saved to your account — view it anytime in <a href="history.html" style="color:var(--td);font-weight:600">My Reports</a></div>';
+  if(hasU)html+='<div class="ub"><div style="font-size:20px;flex-shrink:0">🚨</div><div class="ut"><strong>Immediate medical attention recommended</strong>'+urgent.map(u=>'• '+u+'<br>').join('')+'<br><em>Indicative tool only — not a clinical diagnosis. Please see a doctor.</em></div></div>';
+  html+=`<div class="rh"><div class="sc" style="border-color:${sc}"><div class="sn2" style="color:${sc}">${total}</div><div class="so">/ 100</div></div><div class="rht"><h2>${name}'s Health Report</h2><p>${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}</p><div style="margin-top:8px"><span class="badge ${scls}" style="font-size:13px;padding:4px 16px">${sl}</span></div><p style="font-size:12px;color:rgba(255,255,255,.4);margin-top:10px">Indicative — not a clinical diagnosis. See a doctor for medical advice.</p></div></div>
+  <div class="mr"><div class="mb"><div class="ml">BMI</div><div class="mv">${bmi.toFixed(1)}</div><span class="badge ${bmiR.c}">${bmiR.l}</span></div><div class="mb"><div class="ml">Blood pressure</div><div class="mv" style="font-size:18px">${sys}/${dia}</div><span class="badge ${bpCls}">${bpLabel}</span></div><div class="mb"><div class="ml">Blood sugar</div><div class="mv">${sugar}</div><span class="badge ${sgCls}">${sgLabel}</span></div><div class="mb"><div class="ml">Cholesterol</div><div class="mv" style="font-size:15px;padding-top:4px">${cholS}</div><span class="badge ${cholC}">${cholS}</span></div></div>
+  <div class="rc2"><div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:1rem">Risk assessment breakdown</div>${[{n:'Diabetes',s:ds,r:dR},{n:'Hypertension',s:bs,r:bpR},{n:'Obesity',s:os,r:obR},{n:'Heart disease',s:hs,r:htR}].map(x=>`<div class="rr"><div class="rn">${x.n}</div><div class="rb2"><div class="rf" style="width:${x.s}%;background:${rc(x.r)}"></div></div><div class="rl2 ${rb(x.r)}">${x.r}</div></div>`).join('')}</div>
+  <div class="recc ${hasU?'rw':'rg'}"><div style="font-size:14px;font-weight:600;margin-bottom:1rem;color:${hasU?'#9B1C1C':'#076B52'}">Personalised recommendations for ${name.split(' ')[0]}</div>${recs.map(r=>`<div class="ri" style="color:${hasU?'#7F1D1D':'#0A5C42'}"><div class="rd" style="background:${hasU?'#DC2626':'#0F9B76'}"><svg viewBox="0 0 10 10" width="10" height="10"><polyline points="2,5 4,7.5 8,2.5" stroke="white" stroke-width="1.5" fill="none"/></svg></div><span>${r}</span></div>`).join('')}</div>`;
+  if(resEl){ resEl.innerHTML = html; resEl.removeAttribute('aria-busy'); }
+  go(4);
+  // Save to Supabase
+  await saveToDatabase({name,age,gender,height:h,weight:w,bmi,sys,dia,sugar,chol,fam,smoke,alc,exer,diet,sleep,stress,ds,bs,os,hs,total,dR,bpR,obR,htR});
+  // Re-enable generate button
+  setLoadingGen(false);
+}
+refreshBP();
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HealthPredict — My Reports</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#0F9B76;--tl:#E0F5EE;--td:#076B52;--navy:#0D1B2A;--off:#F7F9F8;--muted:#5A7184;--bdr:#D8E6E0;--fb:'DM Sans',sans-serif;--fd:'DM Serif Display',serif;}
+body{font-family:var(--fb);background:var(--off);color:var(--navy);min-height:100vh}
+nav{background:#fff;border-bottom:1px solid var(--bdr);padding:0 2rem;position:sticky;top:0;z-index:50}
+.ni{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font-family:var(--fd);font-size:20px;color:var(--navy);text-decoration:none;display:flex;align-items:center;gap:8px}
+.ld{width:9px;height:9px;background:var(--teal);border-radius:50%}
+.nav-right{display:flex;align-items:center;gap:12px}
+.nav-avatar{width:32px;height:32px;border-radius:50%;background:var(--tl);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--td)}
+.nbtn{font-size:13px;padding:7px 16px;border-radius:20px;border:1px solid var(--bdr);background:#fff;color:var(--navy);cursor:pointer;font-family:var(--fb);text-decoration:none;transition:all .2s}
+.nbtn:hover{border-color:var(--teal);color:var(--teal)}
+.nbtnp{background:var(--teal);border-color:var(--teal);color:#fff!important}
+.nbtnp:hover{background:var(--td)!important}
+.wrap{max-width:960px;margin:0 auto;padding:2rem}
+.page-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem}
+.page-h h1{font-family:var(--fd);font-size:28px;color:var(--navy)}
+.page-h p{font-size:14px;color:var(--muted);margin-top:4px}
+/* summary cards */
+.summary-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:2rem}
+.sum-card{background:#fff;border-radius:12px;border:1px solid var(--bdr);padding:1rem;text-align:center}
+.sum-val{font-family:var(--fd);font-size:28px;color:var(--navy);margin-bottom:2px}
+.sum-label{font-size:12px;color:var(--muted)}
+/* loading */
+.loading-dot{width:36px;height:36px;border-radius:50%;border:3px solid var(--tl);border-top-color:var(--teal);animation:spin .8s linear infinite;margin:3rem auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* Skeleton loader styles (shared) */
+.skeleton-wrap{max-width:920px;width:100%}
+.skeleton-line{height:12px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;border-radius:6px;animation:pulse 1.6s ease-in-out infinite;margin-top:8px}
+.skeleton-circle{background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;border-radius:50%;animation:pulse 1.6s ease-in-out infinite}
+.skeleton-card{background:#fff;border-radius:12px;border:1px solid var(--bdr);padding:12px;flex:1}
+.skeleton-report{height:84px;border-radius:12px;margin-bottom:12px;background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%{background-position:200% 0}50%{background-position:0 0}100%{background-position:200% 0}}
+/* report cards */
+.report-card{background:#fff;border-radius:16px;border:1px solid var(--bdr);padding:1.5rem;margin-bottom:1rem;transition:box-shadow .2s,transform .15s;cursor:pointer}
+.report-card:hover{box-shadow:0 6px 24px rgba(0,0,0,.08);transform:translateY(-2px)}
+.report-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.report-name{font-size:16px;font-weight:600;color:var(--navy)}
+.report-date{font-size:12px;color:var(--muted)}
+.score-pill{display:flex;align-items:center;gap:8px}
+.sp-num{font-family:var(--fd);font-size:24px}
+.sp-label{font-size:11px;color:var(--muted);line-height:1.3}
+.risks-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.risk-chip{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.metrics-mini{display:flex;gap:1rem;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)}
+.mm{text-align:center;flex:1}
+.mm-val{font-size:14px;font-weight:600;color:var(--navy)}
+.mm-label{font-size:10px;color:var(--muted);margin-top:1px}
+/* detail drawer */
+.drawer{position:fixed;inset:0;z-index:200;display:none}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.drawer-panel{position:absolute;right:0;top:0;bottom:0;width:min(520px,100%);background:#fff;overflow-y:auto;padding:2rem;animation:slideIn .3s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.drawer-close{position:sticky;top:0;display:flex;justify-content:flex-end;margin-bottom:1rem;background:#fff;padding-bottom:8px}
+.close-btn{background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:6px}
+.close-btn:hover{background:var(--off);color:var(--navy)}
+/* empty state */
+.empty{text-align:center;padding:4rem 2rem}
+.empty-icon{font-size:48px;margin-bottom:1rem}
+.empty h3{font-family:var(--fd);font-size:22px;color:var(--navy);margin-bottom:8px}
+.empty p{font-size:14px;color:var(--muted);margin-bottom:1.5rem}
+.btn-primary{display:inline-block;background:var(--teal);color:#fff;padding:11px 28px;border-radius:50px;font-size:14px;font-weight:600;text-decoration:none;transition:all .2s}
+.btn-primary:hover{background:var(--td);transform:translateY(-1px)}
+/* buttons: add spinner/active scale for consistent UX */
+.btn{display:inline-block;padding:10px 20px;border-radius:12px;font-size:14px;font-family:var(--fb);cursor:pointer;border:1px solid var(--bdr);background:#fff;color:var(--navy);font-weight:500;transition:transform .12s ease, box-shadow .12s ease;position:relative}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.7;cursor:not-allowed}
+.btn span{display:inline-block;transition:opacity .22s ease}
+.btn-spinner{display:block;width:16px;height:16px;border:2px solid rgba(0,0,0,.12);border-top-color:var(--navy);border-radius:50%;animation:spin .8s linear infinite;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease}
+.btn-primary .btn-spinner{border:2px solid rgba(255,255,255,.3);border-top-color:#fff}
+/* badges */
+.lc{color:#076B52;background:#DCF5EB}.mc{color:#7A4F00;background:#FEF3CD}.hc{color:#9B1C1C;background:#FDEAEA}
+.bn{color:#076B52;background:#DCF5EB}.bu{color:#185FA5;background:#EBF3FD}.bov{color:#7A4F00;background:#FEF3CD}.bob{color:#9B1C1C;background:#FDEAEA}
+.badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block}
+/* drawer detail */
+.dr-rh{background:var(--navy);border-radius:12px;padding:1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1.5rem}
+.dr-sc{width:70px;height:70px;border-radius:50%;border:2px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.dr-sn{font-family:var(--fd);font-size:28px;line-height:1}
+.dr-so{font-size:10px;color:rgba(255,255,255,.5);margin-top:2px}
+.dr-mr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.dr-mb{background:var(--off);border-radius:10px;padding:.8rem;text-align:center}
+.dr-ml{font-size:10px;color:var(--muted);margin-bottom:2px}
+.dr-mv{font-size:18px;font-weight:600;color:var(--navy);margin-bottom:2px}
+.rc2{background:#fff;border-radius:12px;border:1px solid var(--bdr);padding:1.2rem;margin-bottom:1rem}
+.rr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rr:last-child{margin-bottom:0}
+.rn{font-size:13px;color:var(--navy);width:120px;flex-shrink:0}
+.rb2{flex:1;height:6px;background:var(--off);border-radius:3px;overflow:hidden}
+.rf{height:100%;border-radius:3px}
+.rl2{font-size:11px;font-weight:500;width:55px;text-align:center;padding:2px 0;border-radius:20px}
+.detail-section{margin-bottom:1rem}
+.ds-title{font-size:13px;font-weight:600;color:var(--navy);margin-bottom:8px}
+.ds-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid var(--off)}
+.ds-row:last-child{border-bottom:none}
+.ds-label{color:var(--muted)}
+.ds-val{font-weight:500;color:var(--navy)}
+@media(max-width:600px){.summary-row{grid-template-columns:1fr 1fr}.page-h{flex-direction:column;align-items:flex-start;gap:10px}.drawer-panel{width:100%}}
+</style>
+</head>
+<body>
+<nav><div class="ni">
+  <a class="logo" href="index.html"><span class="ld"></span>HealthPredict</a>
+  <div class="nav-right">
+    <a class="nbtn nbtnp" href="dashboard.html">+ New Assessment</a>
+    <div class="nav-avatar" id="nav-initials">?</div>
+    <button class="nbtn" onclick="logout()">Sign out</button>
+  </div>
+</div></nav>
+
+<div class="wrap">
+  <div class="page-h">
+    <div>
+      <h1>My Health Reports</h1>
+      <p id="report-count">Loading your reports...</p>
+    </div>
+  </div>
+  <div class="summary-row" id="summary-row" style="display:none">
+    <div class="sum-card"><div class="sum-val" id="s-total">0</div><div class="sum-label">Total assessments</div></div>
+    <div class="sum-card"><div class="sum-val" id="s-avg">—</div><div class="sum-label">Average health score</div></div>
+    <div class="sum-card"><div class="sum-val" id="s-best">—</div><div class="sum-label">Best score</div></div>
+    <div class="sum-card"><div class="sum-val" id="s-latest">—</div><div class="sum-label">Latest score</div></div>
+  </div>
+  <div id="reports-list"> 
+    <div class="skeleton-wrap">
+      <div class="skeleton-report" style="height:90px;margin-bottom:12px"></div>
+      <div class="skeleton-report" style="height:90px;margin-bottom:12px"></div>
+      <div class="skeleton-report" style="height:90px;margin-bottom:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER -->
+<div class="drawer" id="drawer">
+  <div class="drawer-bg" onclick="closeDrawer()"></div>
+  <div class="drawer-panel" id="drawer-panel">
+    <div class="drawer-close"><button class="close-btn" onclick="closeDrawer()">✕</button></div>
+    <div id="drawer-content"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+var reports=[];
+
+(async()=>{
+  if(!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_URL.includes('YOUR_') || SUPABASE_KEY.includes('YOUR_') || SUPABASE_KEY.includes('*') || SUPABASE_KEY.trim().length<20){window.location.href='index.html';return;}
+  var timeout=setTimeout(()=>{window.location.href='auth.html';},6000);
+  try{
+    var {data:{session},error}=await sb.auth.getSession();
+    clearTimeout(timeout);
+    if(error||!session){window.location.href='auth.html';return;}
+    var user=session.user;
+    var name=user.user_metadata?.full_name||user.email||'User';
+    var initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('nav-initials').textContent=initials;
+    await loadReports(user.id);
+  }catch(e){clearTimeout(timeout);window.location.href='auth.html';}
+})();
+
+async function logout(){var sb2=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);await sb2.auth.signOut();window.location.href='auth.html';}
+
+async function loadReports(uid){
+  window._lastUserId = uid;
+  var list = document.getElementById('reports-list');
+  if(list) list.setAttribute('aria-busy','true');
+  var {data,error}=await sb.from('assessments').select('*').eq('user_id',uid).order('created_at',{ascending:false});
+  if(error){
+    if(list) list.removeAttribute('aria-busy');
+    document.getElementById('reports-list').innerHTML = '<div style="color:#DC2626;text-align:center;padding:2rem">Failed to load reports: '+error.message+'<div style="margin-top:12px"><button class="btn" id="retry-load" onclick="retryLoad()"><span id="retry-load-text">Retry</span><div class="btn-spinner" id="retry-load-spin"></div></button></div></div>';
+    return;
+  }
+  reports=data||[];
+  renderReports(reports);
+  if(list) list.removeAttribute('aria-busy');
+}
+
+async function retryLoad(){
+  var btn='retry-load', spin='retry-load-spin', text='retry-load-text';
+  setLoading(btn,spin,text,true);
+  await loadReports(window._lastUserId);
+  setLoading(btn,spin,text,false);
+}
+
+function renderReports(data){
+  var list = document.getElementById('reports-list');
+  if(data.length===0){
+    if(list) list.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><h3>No reports yet</h3><p>Complete your first health assessment to see your results here.</p><a href="dashboard.html" class="btn-primary">Take your first assessment →</a></div>`;
+    document.getElementById('report-count').textContent='No assessments yet';
+    if(list) list.removeAttribute('aria-busy');
+    return;
+  }
+  // Summary
+  var scores=data.map(r=>r.overall_score).filter(Boolean);
+  var avg=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):0;
+  document.getElementById('s-total').textContent=data.length;
+  document.getElementById('s-avg').textContent=avg;
+  document.getElementById('s-best').textContent=scores.length?Math.max(...scores):'—';
+  document.getElementById('s-latest').textContent=scores.length?scores[0]:'—';
+  document.getElementById('summary-row').style.display='grid';
+  document.getElementById('report-count').textContent=data.length+' assessment'+(data.length===1?'':'s')+ ' saved';
+
+  var html=data.map((r,i)=>{
+    var sc=r.overall_score||0;
+    var col=sc>=70?'#0F9B76':sc>=50?'#D97706':'#DC2626';
+    var sl=sc>=70?'Good health':sc>=50?'Moderate':'Needs attention';
+    var date=new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    var risks=[{n:'Diabetes',r:r.diabetes_risk},{n:'Hypertension',r:r.bp_risk},{n:'Obesity',r:r.obesity_risk},{n:'Heart',r:r.heart_risk}];
+    return `<div class="report-card" onclick="openDrawer(${i})">
+      <div class="report-header">
+        <div><div class="report-name">${r.full_name||'Assessment'}</div><div class="report-date">${date}</div></div>
+        <div class="score-pill">
+          <div>
+            <div class="sp-num" style="color:${col}">${sc}</div>
+            <div class="sp-label">/ 100<br><span style="font-weight:500;color:${col}">${sl}</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="risks-row">${risks.map(x=>`<span class="risk-chip ${x.r==='High'?'hc':x.r==='Medium'?'mc':'lc'}">${x.n}: ${x.r||'—'}</span>`).join('')}</div>
+      <div class="metrics-mini">
+        <div class="mm"><div class="mm-val">${r.bmi?r.bmi.toFixed(1):'—'}</div><div class="mm-label">BMI</div></div>
+        <div class="mm"><div class="mm-val">${r.systolic&&r.diastolic?r.systolic+'/'+r.diastolic:'—'}</div><div class="mm-label">Blood pressure</div></div>
+        <div class="mm"><div class="mm-val">${r.blood_sugar||'—'}</div><div class="mm-label">Blood sugar</div></div>
+        <div class="mm"><div class="mm-val">${r.age||'—'}</div><div class="mm-label">Age</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  if(list){ list.innerHTML=html; list.removeAttribute('aria-busy'); }
+}
+
+// Simple loading toggle used by retry button
+function setLoading(btn,spin,text,on){
+  var b = document.getElementById(btn);
+  var s = document.getElementById(spin);
+  var t = document.getElementById(text);
+  if(b) b.disabled = on;
+  if(t){ t.style.transition = 'opacity .22s ease'; t.style.opacity = on ? 0 : 1; }
+  if(s){ s.style.transition = 'opacity .22s ease, transform .22s ease'; s.style.opacity = on ? 1 : 0; s.style.transform = on ? 'translate(-50%,-50%) scale(1)' : 'translate(-50%,-50%) scale(.8)'; }
+}
+
+function rc(r){return r==='High'?'#DC2626':r==='Medium'?'#D97706':'#0F9B76'}
+function rb(r){return r==='High'?'hc':r==='Medium'?'mc':'lc'}
+function bmiCls(b){if(!b)return'bn';if(b<18.5)return'bu';if(b<25)return'bn';if(b<30)return'bov';return'bob'}
+function bmiLbl(b){if(!b)return'—';if(b<16)return'Severely underweight';if(b<18.5)return'Underweight';if(b<25)return'Normal';if(b<30)return'Overweight';if(b<35)return'Obese';return'Severely obese'}
+
+function openDrawer(i){
+  var r=reports[i];
+  if(!r)return;
+  // show skeleton while we build content for accessibility
+  var panel = document.getElementById('drawer-panel');
+  var content = document.getElementById('drawer-content');
+  if(panel) panel.setAttribute('aria-busy','true');
+  if(content) content.innerHTML = `<div style="padding:18px"><div class="skeleton-wrap"><div class="skeleton-report" style="height:120px"></div><div class="skeleton-line" style="width:60%"></div><div class="skeleton-line" style="width:40%"></div><div class="skeleton-line" style="width:80%"></div></div></div>`;
+
+  var sc=r.overall_score||0;
+  var col=sc>=70?'#0F9B76':sc>=50?'#D97706':'#DC2626';
+  var sl=sc>=70?'Good health':sc>=50?'Moderate — needs attention':'Poor health';
+  var date=new Date(r.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  var risks=[{n:'Diabetes',s:r.diabetes_score||0,r:r.diabetes_risk||'Low'},{n:'Hypertension',s:r.bp_score||0,r:r.bp_risk||'Low'},{n:'Obesity',s:r.obesity_score||0,r:r.obesity_risk||'Low'},{n:'Heart disease',s:r.heart_score||0,r:r.heart_risk||'Low'}];
+
+  // populate final content
+  var out = `
+  <div class="dr-rh">
+    <div class="dr-sc" style="border-color:${col}"><div class="dr-sn" style="color:${col}">${sc}</div><div class="dr-so">/ 100</div></div>
+    <div><div style="font-family:var(--fd);font-size:20px;color:#fff;margin-bottom:4px">${r.full_name||'Assessment'}</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.6);margin-bottom:8px">${date}</div>
+    <span class="badge ${sc>=70?'lc':sc>=50?'mc':'hc'}" style="font-size:12px;padding:4px 14px">${sl}</span></div>
+  </div>
+  <div class="dr-mr">
+    <div class="dr-mb"><div class="dr-ml">BMI</div><div class="dr-mv">${r.bmi?r.bmi.toFixed(1):'—'}</div><span class="badge ${bmiCls(r.bmi)}">${bmiLbl(r.bmi)}</span></div>
+    <div class="dr-mb"><div class="dr-ml">Blood pressure</div><div class="dr-mv" style="font-size:15px">${r.systolic&&r.diastolic?r.systolic+'/'+r.diastolic:'—'}</div><span class="badge ${r.systolic>=140||r.diastolic>=90?'hc':r.systolic>=130?'mc':'lc'}">${r.systolic>=140||r.diastolic>=90?'High':r.systolic>=130?'Elevated':'Normal'}</span></div>
+    <div class="dr-mb"><div class="dr-ml">Blood sugar</div><div class="dr-mv">${r.blood_sugar||'—'}</div><span class="badge ${r.blood_sugar>=126?'hc':r.blood_sugar>=100?'mc':'lc'}">${r.blood_sugar>=126?'Diabetic':r.blood_sugar>=100?'Pre-diabetic':'Normal'}</span></div>
+    <div class="dr-mb"><div class="dr-ml">Cholesterol</div><div class="dr-mv" style="font-size:14px">${r.cholesterol?r.cholesterol.split(' ')[0]:'—'}</div></div>
+  </div>
+  <div class="rc2"><div style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px">Risk breakdown</div>${risks.map(x=>`<div class="rr"><div class="rn">${x.n}</div><div class="rb2"><div class="rf" style="width:${x.s}%;background:${rc(x.r)}"></div></div><div class="rl2 ${rb(x.r)}">${x.r}</div></div>`).join('')}</div>
+  <div class="detail-section">
+    <div class="ds-title">Personal details</div>
+    <div class="ds-row"><span class="ds-label">Age</span><span class="ds-val">${r.age||'—'} years</span></div>
+    <div class="ds-row"><span class="ds-label">Gender</span><span class="ds-val">${r.gender||'—'}</span></div>
+    <div class="ds-row"><span class="ds-label">Height</span><span class="ds-val">${r.height_cm||'—'} cm</span></div>
+    <div class="ds-row"><span class="ds-label">Weight</span><span class="ds-val">${r.weight_kg||'—'} kg</span></div>
+  </div>
+  <div class="detail-section">
+    <div class="ds-title">Lifestyle</div>
+    <div class="ds-row"><span class="ds-label">Smoking</span><span class="ds-val">${r.smoking||'—'}</span></div>
+    <div class="ds-row"><span class="ds-label">Alcohol</span><span class="ds-val">${r.alcohol||'—'}</span></div>
+    <div class="ds-row"><span class="ds-label">Exercise</span><span class="ds-val">${r.exercise||'—'}</span></div>
+    <div class="ds-row"><span class="ds-label">Diet</span><span class="ds-val">${r.diet||'—'}</span></div>
+    <div class="ds-row"><span class="ds-label">Sleep</span><span class="ds-val">${r.sleep_hours||'—'} hours/night</span></div>
+    <div class="ds-row"><span class="ds-label">Stress level</span><span class="ds-val">${r.stress_level||'—'} / 10</span></div>
+  </div>`;
+
+  if(content) content.innerHTML = out;
+  if(panel) panel.removeAttribute('aria-busy');
+  document.getElementById('drawer').style.display='block';
+  document.body.style.overflow='hidden';
+}
+function closeDrawer(){document.getElementById('drawer').style.display='none';document.body.style.overflow='';}
+</script>
+</body>
+</html>
